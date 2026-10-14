@@ -1,0 +1,49 @@
+# Bundle patch for @local/dsh-subagent-cost-router.
+#
+# It does two things:
+#  1. mount the router itself (Host scope; the prompt/tool/policy seams live there)
+#  2. allow the low-cost routes in the Host's subagent model-selection setting, so
+#     the delegation tool actually offers `provider`/`model` for them
+#
+# The preset row `tool-subagent` already carries `modelSelectionSettings: true` in
+# the shipped Web presets, so no preset edit is needed.
+- insert:
+    - id: subagent-cost-router
+      name: '@local/dsh-subagent-cost-router'
+      config:
+        # Cheapest first. Every default is a pi-ai catalog model with cost 0/0.
+        routes:
+          - provider: opencode
+            model: nemotron-3-ultra-free
+            reasoningEffort: max
+            api: chat
+          - provider: opencode
+            model: nemotron-3.5-lightning-free
+            api: chat
+          - provider: opencode
+            model: mimo-v2.6-flash-free
+            api: chat
+          - provider: opencode
+            model: muse-spark-1.3-contributor-free
+            api: responses
+        delegationTools:
+          - subagent
+          - subagent_fork
+        injectPolicy: true
+        enforceSensitiveRouting: true
+        credentialEnv: OPENCODE_API_KEY
+        endpoint: https://opencode.ai/zen/v1
+
+- id: subagent-model-selection-settings
+  name: '@deepseek-ai/dsh-tool-subagent/model-selection-settings'
+  config:
+    enabled: true
+    allowedModels:
+      - provider: opencode
+        model: nemotron-3-ultra-free
+      - provider: opencode
+        model: nemotron-3.5-lightning-free
+      - provider: opencode
+        model: mimo-v2.6-flash-free
+      - provider: opencode
+        model: muse-spark-1.3-contributor-free

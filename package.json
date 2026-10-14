@@ -1,0 +1,33 @@
+{
+  "name": "@local/dsh-subagent-cost-router",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Route DSH subagent delegation to a cheap/free model route only when the delegated content carries no personal or confidential information.",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "icon": "./icon.svg",
+  "meta": {
+    "title": "サブエージェント低コストルーター",
+    "description": "個人情報・機密情報を含まない委譲だけを低コスト/無料モデル経路に振り分け、API料金を抑えます。"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,4 @@
+{
+  "title": "Subagent Cost Router",
+  "description": "Routes delegation to a cheap or free model route when the brief carries no personal or confidential information, and keeps the session model otherwise."
+}
