@@ -275,15 +275,31 @@ export function classifyProbe(status, body) {
 	}
 	if (status >= 200 && status < 300) return { status: 'usable', detail: 'HTTP 2xx' };
 	if (/FreeTierError|free tier can only be used/u.test(body)) return { status: 'free-tier-restricted', detail: message || 'free tier restricted to the vendor client' };
-	if (/Model is unavailable|model.*unavailable/iu.test(body)) return { status: 'model-unavailable', detail: message || 'model unavailable upstream' };
+	if (hasModelUnavailable(body)) return { status: 'model-unavailable', detail: message || 'model unavailable upstream' };
 	if (status === 401 || status === 403) return { status: 'auth-rejected', detail: message || `HTTP ${status}` };
 	if (status === 429) return { status: 'rate-limited', detail: message || 'HTTP 429' };
 	return { status: status === 0 ? 'unreachable' : 'error', detail: message || `HTTP ${status}` };
 }
 
+/** True when 'model' is followed by 'unavailable' on the same line (linear scan, no backtracking). */
+function hasModelUnavailable(body) {
+	const text = String(body ?? '').toLowerCase();
+	let from = 0;
+	for (;;) {
+		const at = text.indexOf('model', from);
+		if (at === -1) return false;
+		const lineEnd = text.indexOf('\n', at);
+		const unavailable = text.indexOf('unavailable', at + 5);
+		if (unavailable !== -1 && (lineEnd === -1 || unavailable < lineEnd)) return true;
+		if (lineEnd === -1) return false;
+		from = lineEnd + 1;
+	}
+}
+
 /** Probe one route through its own wire protocol. */
 async function probeRoute(route, options, signal) {
-	const base = String(options.endpoint).replace(/\/+$/u, '');
+	let base = String(options.endpoint);
+	while (base.endsWith('/')) base = base.slice(0, -1);
 	const url = route.api === 'responses' ? `${base}/responses` : `${base}/chat/completions`;
 	const body =
 		route.api === 'responses'
